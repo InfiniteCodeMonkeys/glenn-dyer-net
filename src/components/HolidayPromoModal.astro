@@ -1,0 +1,93 @@
+---
+// Holiday sale popup for the Conor Thorn Books 1-4 box set.
+// Fades in after a short scroll, once per browser session, and stops
+// appearing after the sale ends (end of Dec 7, US Pacific time).
+const BUY_URL = 'https://www.amazon.com/dp/B0F3PZRMVM';
+const SALE_ENDS = '2026-12-08T08:00:00Z';
+---
+
+<div
+  id="holiday-promo"
+  data-sale-ends={SALE_ENDS}
+  role="dialog"
+  aria-modal="true"
+  aria-label="Holiday sale: Conor Thorn Series Books 1-4"
+  class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/70 p-4 opacity-0 transition-opacity duration-500"
+>
+  <div class="relative w-auto max-w-[min(90vw,420px)]">
+    <button
+      type="button"
+      data-promo-close
+      aria-label="Close"
+      class="absolute -top-3 -right-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white text-black shadow-lg hover:bg-secondary hover:text-white transition-colors"
+    >
+      <span class="material-symbols-outlined text-[22px]">close</span>
+    </button>
+    <a href={BUY_URL} target="_blank" rel="noopener" data-promo-buy class="block">
+      <img
+        src="/holiday_sale_box_set.jpg"
+        alt="4 ebooks for only $7.99 — The Conor Thorn Series, Books 1-4. Holiday sale ends December 7."
+        width="1400"
+        height="2489"
+        class="block h-auto max-h-[calc(85vh-4.5rem)] w-auto max-w-full shadow-2xl"
+      />
+    </a>
+    <a
+      href={BUY_URL}
+      target="_blank"
+      rel="noopener"
+      data-promo-buy
+      class="mt-3 block bg-secondary text-white text-center py-4 font-label-caps text-label-caps tracking-widest hover:bg-on-surface hover:text-background transition-colors"
+    >
+      BUY NOW ON AMAZON
+    </a>
+  </div>
+</div>
+
+<script>
+  const modal = document.getElementById('holiday-promo');
+  const STORAGE_KEY = 'holidayPromo2026Dismissed';
+  const SCROLL_TRIGGER = 300;
+
+  if (modal) {
+    const saleEnds = new Date(modal.dataset.saleEnds ?? '');
+    const dismissed = sessionStorage.getItem(STORAGE_KEY) === '1';
+
+    if (!dismissed && Date.now() < saleEnds.getTime()) {
+      const close = () => {
+        sessionStorage.setItem(STORAGE_KEY, '1');
+        modal.classList.add('opacity-0');
+        document.removeEventListener('keydown', onKey);
+        setTimeout(() => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }, 500);
+      };
+
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') close();
+      };
+
+      const open = () => {
+        window.removeEventListener('scroll', onScroll);
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        requestAnimationFrame(() => requestAnimationFrame(() => modal.classList.remove('opacity-0')));
+        document.addEventListener('keydown', onKey);
+        modal.querySelector<HTMLButtonElement>('[data-promo-close]')?.focus();
+      };
+
+      const onScroll = () => {
+        if (window.scrollY > SCROLL_TRIGGER) open();
+      };
+
+      modal.querySelector('[data-promo-close]')?.addEventListener('click', close);
+      modal.querySelectorAll('[data-promo-buy]').forEach((el) => el.addEventListener('click', close));
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) close();
+      });
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+    }
+  }
+</script>

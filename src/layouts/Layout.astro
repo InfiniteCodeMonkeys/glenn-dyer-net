@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import HolidayPromoModal from '../components/HolidayPromoModal.astro';
 
 interface Props {
   title: string;
@@ -32,5 +33,6 @@ const { title, description = 'Glenn Dyer — Author' } = Astro.props;
   </head>
   <body class="bg-background text-on-surface font-body-md antialiased">
     <slot />
+    <HolidayPromoModal />
   </body>
 </html>
