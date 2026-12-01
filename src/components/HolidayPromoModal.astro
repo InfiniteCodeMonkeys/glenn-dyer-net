@@ -1,7 +1,8 @@
 ---
 // Holiday sale popup for the Conor Thorn Books 1-4 box set.
-// Fades in after a short scroll, once per browser session, and stops
-// appearing after the sale ends (end of Dec 7, US Pacific time).
+// Fades in after a short scroll on every page load (dismissing only closes it
+// for the current page) and stops appearing after the sale ends (end of Dec 7,
+// US Pacific time).
 const BUY_URL = 'https://www.amazon.com/dp/B0F3PZRMVM';
 const SALE_ENDS = '2026-12-08T08:00:00Z';
 ---
@@ -46,16 +47,13 @@ const SALE_ENDS = '2026-12-08T08:00:00Z';
 
 <script>
   const modal = document.getElementById('holiday-promo');
-  const STORAGE_KEY = 'holidayPromo2026Dismissed';
   const SCROLL_TRIGGER = 300;
 
   if (modal) {
     const saleEnds = new Date(modal.dataset.saleEnds ?? '');
-    const dismissed = sessionStorage.getItem(STORAGE_KEY) === '1';
 
-    if (!dismissed && Date.now() < saleEnds.getTime()) {
+    if (Date.now() < saleEnds.getTime()) {
       const close = () => {
-        sessionStorage.setItem(STORAGE_KEY, '1');
         modal.classList.add('opacity-0');
         document.removeEventListener('keydown', onKey);
         setTimeout(() => {
